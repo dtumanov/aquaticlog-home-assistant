@@ -1,0 +1,36 @@
+{
+  "title": "AquaticLog",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to AquaticLog",
+        "description": "Use your AquaticLog account to add the latest aquarium parameters as sensors.",
+        "data": {
+          "url": "Server URL",
+          "username": "Username or email",
+          "password": "Password",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect AquaticLog",
+        "description": "Enter the current password for this AquaticLog account.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to AquaticLog",
+      "invalid_auth": "Invalid username, email, or password",
+      "pro_required": "AquaticLog Pro is required to use the Home Assistant integration",
+      "invalid_response": "AquaticLog returned an unexpected response",
+      "invalid_url": "Enter a complete HTTP or HTTPS server URL",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "This AquaticLog account is already configured",
+      "reauth_successful": "AquaticLog was reconnected"
+    }
+  }
+}

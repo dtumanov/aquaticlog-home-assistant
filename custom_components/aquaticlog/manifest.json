@@ -1,0 +1,12 @@
+{
+  "domain": "aquaticlog",
+  "name": "AquaticLog",
+  "codeowners": ["@dtumanov"],
+  "config_flow": true,
+  "documentation": "https://github.com/dtumanov/aquaticlog-home-assistant#readme",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/dtumanov/aquaticlog-home-assistant/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
