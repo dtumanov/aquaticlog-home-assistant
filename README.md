@@ -4,7 +4,7 @@ The official AquaticLog integration adds every active aquarium as a Home
 Assistant device and exposes its latest water parameters as read-only sensor
 entities.
 
-An active [AquaticLog Pro](https://aquaticlog.com/pricing) or AquaticLog Service
+An active [AquaticLog Pro](https://www.aquaticlog.com/pricing) or AquaticLog Service
 membership is required. Home Assistant 2025.8 or newer is supported.
 
 [![Open your Home Assistant instance and open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dtumanov&repository=aquaticlog-home-assistant&category=integration)
@@ -18,8 +18,8 @@ membership is required. Home Assistant 2025.8 or newer is supported.
 - Automatic discovery of newly logged parameter kinds
 - One account-level refresh every 10 minutes
 
-The integration is read-only. It does not expose comments, reminders, social
-data, or aquarium-controller credentials.
+AquaticLog parameter sensors remain read-only. You can also opt in to send room
+CO₂ readings from Home Assistant to AquaticLog. This is off by default.
 
 ## Install with HACS
 
@@ -39,6 +39,23 @@ Integrations → Custom repositories** and select **Integration** as the type.
 Copy `custom_components/aquaticlog` into the `custom_components` directory of
 your Home Assistant configuration, restart Home Assistant, and add AquaticLog
 from **Settings → Devices & services**.
+
+## Compare room CO₂ with pH
+
+Starting with 0.2.0, add a carbon dioxide sensor reporting in ppm to Home Assistant.
+Then open **Settings → Devices & services → AquaticLog → Configure**. Choose an
+active aquarium you own, select its room CO₂ sensor and save. Repeat for other
+tanks, including tanks in the same room. Shared aquariums remain read-only.
+
+Open **Parameters → pH** on the AquaticLog website. The chart shows room CO₂
+on the right when there are readings in the displayed period. Use the checkbox
+to hide the overlay. Only the owner can see room readings.
+
+Home Assistant checks the latest report on setup and every ten minutes.
+Only the concentration and Home Assistant report time are uploaded for the
+selected aquarium. Unavailable or invalid sensors and reports over an hour old
+are skipped. There is no historical backfill. To stop future imports, clear
+the sensor field and save. Existing readings remain available.
 
 ## Connection details
 

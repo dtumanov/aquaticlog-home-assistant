@@ -33,7 +33,7 @@ class AquaticLogInvalidResponseError(AquaticLogError):
 
 
 class AquaticLogApi:
-    """Small, read-only AquaticLog API client."""
+    """Small AquaticLog API client."""
 
     def __init__(
         self,
@@ -85,3 +85,23 @@ class AquaticLogApi:
             return parse_feed(payload)
         except ValueError as err:
             raise AquaticLogInvalidResponseError(str(err)) from err
+
+    async def async_send_room_co2(
+        self, aquarium_id: int, measured_at: int, ppm: float
+    ) -> None:
+        """Forward only the selected ppm value and its original report time."""
+        try:
+            async with self._session.post(
+                f"{self.base_url}/api/aquarium/{aquarium_id}/room-co2",
+                auth=self._auth,
+                headers={"User-Agent": f"Home Assistant AquaticLog/{INTEGRATION_VERSION}"},
+                json={"measuredAt": measured_at, "ppm": ppm},
+                timeout=REQUEST_TIMEOUT,
+                allow_redirects=False,
+            ) as response:
+                if response.status >= 500 or response.status == 429:
+                    raise AquaticLogConnectionError(f"Server returned HTTP {response.status}")
+                if response.status != 204:
+                    raise AquaticLogError(f"Upload rejected (HTTP {response.status})")
+        except (TimeoutError, ClientError) as err:
+            raise AquaticLogConnectionError("Could not reach AquaticLog") from err

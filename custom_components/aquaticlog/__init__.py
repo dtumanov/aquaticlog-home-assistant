@@ -15,6 +15,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import AquaticLogApi
 from .coordinator import AquaticLogCoordinator
+from .room_co2 import setup_room_co2
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -35,6 +36,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    setup_room_co2(hass, entry)
     return True
 
 

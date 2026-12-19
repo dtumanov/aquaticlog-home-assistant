@@ -32,5 +32,30 @@
       "already_configured": "This AquaticLog account is already configured",
       "reauth_successful": "AquaticLog was reconnected"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Import room CO₂",
+        "description": "Choose an aquarium you own to set or remove its room CO₂ sensor.",
+        "data": {
+          "aquarium": "Aquarium"
+        }
+      },
+      "sensor": {
+        "title": "Room CO₂ for {aquarium}",
+        "description": "Every 10 minutes AquaticLog checks for a new reading and sends the concentration and report time to your private pH chart. Clear the selection to stop importing. Previous readings are kept.",
+        "data": {
+          "entity_id": "Room CO₂ sensor (ppm)"
+        }
+      }
+    },
+    "abort": {
+      "not_loaded": "Connect to AquaticLog before setting up room CO₂ imports.",
+      "no_aquariums": "No eligible aquariums. Check that you own an active aquarium and your AquaticLog server supports room CO₂ imports."
+    },
+    "error": {
+      "invalid_sensor": "Choose a carbon dioxide sensor reporting in ppm."
+    }
   }
 }

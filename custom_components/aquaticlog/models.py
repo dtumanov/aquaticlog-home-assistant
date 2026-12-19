@@ -35,6 +35,7 @@ class AquariumData:
     id: int
     name: str
     aquarium_type: str | None
+    can_import_room_co2: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +79,7 @@ def parse_feed(payload: Any) -> AquaticLogData:
             id=aquarium_id,
             name=name.strip(),
             aquarium_type=_optional_string(raw_aquarium.get("type")),
+            can_import_room_co2=raw_aquarium.get("canImportRoomCo2") is True,
         )
 
         for raw_measurement in raw_measurements:

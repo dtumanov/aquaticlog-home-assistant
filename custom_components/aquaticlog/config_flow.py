@@ -12,7 +12,8 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_PASSWORD, CONF_URL, CONF_USERNAME, CONF_VERIFY_SSL
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import (
@@ -22,7 +23,8 @@ from .api import (
     AquaticLogInvalidResponseError,
     AquaticLogSubscriptionError,
 )
-from .const import DEFAULT_URL, DOMAIN
+from .const import CONF_ROOM_CO2, DEFAULT_URL, DOMAIN
+from .room_co2 import is_co2_sensor
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,6 +61,13 @@ class AquaticLogConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle an AquaticLog config flow."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(
+        config_entry: config_entries.ConfigEntry,
+    ) -> config_entries.OptionsFlow:
+        return RoomCo2OptionsFlow()
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -144,4 +153,70 @@ class AquaticLogConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         schema = vol.Schema({vol.Required(CONF_PASSWORD): str})
         return self.async_show_form(
             step_id="reauth_confirm", data_schema=schema, errors=errors
+        )
+
+
+class RoomCo2OptionsFlow(config_entries.OptionsFlowWithReload):
+    """Map one CO2 entity per owned aquarium, reusing a sensor across tanks if desired."""
+
+    _tank_id: str
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        if coordinator is None or coordinator.data is None:
+            return self.async_abort(reason="not_loaded")
+        tanks = coordinator.data.aquariums
+        choices = [
+            selector.SelectOptionDict(value=str(t.id), label=f"{t.name} (#{t.id})")
+            for t in tanks.values() if t.can_import_room_co2
+        ]
+        if not choices:
+            return self.async_abort(reason="no_aquariums")
+        if user_input is not None:
+            self._tank_id = user_input["aquarium"]
+            return await self.async_step_sensor()
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({
+                vol.Required("aquarium"): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=choices)
+                )
+            }),
+        )
+
+    async def async_step_sensor(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        tank = self.config_entry.runtime_data.data.aquariums.get(int(self._tank_id))
+        if tank is None or not tank.can_import_room_co2:
+            return self.async_abort(reason="no_aquariums")
+        options = dict(self.config_entry.options)
+        mappings = dict(options.get(CONF_ROOM_CO2, {}))
+        errors = {}
+        if user_input is not None:
+            entity_id = user_input.get("entity_id")
+            if entity_id and not is_co2_sensor(self.hass.states.get(entity_id)):
+                errors["entity_id"] = "invalid_sensor"
+            else:
+                if entity_id:
+                    mappings[self._tank_id] = entity_id
+                else:
+                    mappings.pop(self._tank_id, None)
+                options[CONF_ROOM_CO2] = mappings
+                return self.async_create_entry(title="", data=options)
+
+        schema = vol.Schema({
+            vol.Optional("entity_id"): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="carbon_dioxide")
+            )
+        })
+        return self.async_show_form(
+            step_id="sensor",
+            description_placeholders={"aquarium": tank.name},
+            data_schema=self.add_suggested_values_to_schema(
+                schema, {"entity_id": mappings[self._tank_id]} if self._tank_id in mappings else {}
+            ),
+            errors=errors,
         )
